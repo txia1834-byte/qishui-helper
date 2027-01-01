@@ -36,6 +36,8 @@ public class AdClickService extends AccessibilityService {
     public static final String PKG = "com.luna.music";
     /** 「停止」按钮置 true，ticker 空转不点击；「一键运行」清回 false */
     public static volatile boolean STOPPED = false;
+    /** 无障碍服务是否真的连上了（系统在 APK 更新后会停掉旧绑定） */
+    public static volatile boolean CONNECTED = false;
     private static final long COOLDOWN_MS = 1200;
     private static final long TICK_MS = 700;
     private static final int NOTIF_ID = 1;
@@ -57,6 +59,7 @@ public class AdClickService extends AccessibilityService {
         super.onServiceConnected();
         ocr = TextRecognition.getClient(new ChineseTextRecognizerOptions.Builder().build());
         handler.post(ticker);
+        CONNECTED = true;
         ensureForeground();
         Log.i(TAG, "service connected");
     }
@@ -83,6 +86,7 @@ public class AdClickService extends AccessibilityService {
     }
 
     @Override public void onDestroy() {
+        CONNECTED = false;
         handler.removeCallbacksAndMessages(null);
         if (ocr != null) ocr.close();
         super.onDestroy();

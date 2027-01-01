@@ -46,11 +46,20 @@ public class MainActivity extends Activity {
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
             }
         }
-        tvStatus.setText(on ? "已开启" : "未开启");
-        tvDot.setTextColor(getColor(on ? R.color.primary : R.color.textMuted));
-        tvHint.setText(on
-            ? "已就绪。点「一键运行」会自动跳进汽水音乐并循环领取；切到其他 App 时不会点击。"
-            : "点下面按钮去系统里开启无障碍服务，然后回到这里点「一键运行」。");
+        boolean connected = AdClickService.CONNECTED;
+        if (!on) {
+            tvStatus.setText("未开启");
+            tvDot.setTextColor(getColor(R.color.textMuted));
+            tvHint.setText("点下面按钮去系统里开启无障碍服务，然后回到这里点「一键运行」。");
+        } else if (!connected) {
+            tvStatus.setText("未运行");
+            tvDot.setTextColor(0xFFF59E0B);
+            tvHint.setText("系统把服务停掉了（装新版后会这样）：去 无障碍 → 汽水广告助手，关掉再打开一次即可。");
+        } else {
+            tvStatus.setText("已开启");
+            tvDot.setTextColor(getColor(R.color.primary));
+            tvHint.setText("已就绪。点「一键运行」会自动跳进汽水音乐并循环领取；切到其他 App 时不会点击。");
+        }
     }
 
     private boolean isEnabled() {
