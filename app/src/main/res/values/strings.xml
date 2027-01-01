@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">汽水广告助手</string>
+    <string name="acc_summary">自动点击汽水音乐看广告领免费听时长</string>
+    <string name="acc_desc">在汽水音乐内自动识别并点击「继续领」「领取成功」「领取奖励」</string>
+</resources>
