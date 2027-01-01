@@ -7,38 +7,20 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.view.Gravity;
-import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
-    private TextView status;
+    private TextView tvStatus, tvHint, tvDot;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        LinearLayout ll = new LinearLayout(this);
-        ll.setOrientation(LinearLayout.VERTICAL);
-        ll.setPadding(48, 96, 48, 48);
+        setContentView(R.layout.activity_main);
+        tvStatus = findViewById(R.id.tvStatus);
+        tvHint = findViewById(R.id.tvHint);
+        tvDot = findViewById(R.id.tvDot);
 
-        TextView title = new TextView(this);
-        title.setText("汽水广告助手");
-        title.setTextSize(26);
-        ll.addView(title);
-
-        status = new TextView(this);
-        status.setTextSize(16);
-        status.setPadding(0, 32, 0, 32);
-        ll.addView(status);
-
-        Button run = new Button(this);
-        run.setText("一键运行");
-        run.setTextSize(22);
-        run.setOnClickListener(v -> {
-            if (!isEnabled()) {
-                startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-                return;
-            }
+        findViewById(R.id.btnRun).setOnClickListener(v -> {
+            if (!isEnabled()) { openA11y(); return; }
             AdClickService.STOPPED = false;
             try { startForegroundService(new Intent(this, AdClickService.class)); } catch (Exception ignored) {}
             Intent q = getPackageManager().getLaunchIntentForPackage(AdClickService.PKG);
@@ -47,19 +29,12 @@ public class MainActivity extends Activity {
                 startActivity(q);
             }
         });
-        ll.addView(run);
+        findViewById(R.id.btnStop).setOnClickListener(v -> AdClickService.STOPPED = true);
+        findViewById(R.id.btnA11y).setOnClickListener(v -> openA11y());
+    }
 
-        Button stop = new Button(this);
-        stop.setText("停止");
-        stop.setOnClickListener(v -> AdClickService.STOPPED = true);
-        ll.addView(stop);
-
-        Button btn = new Button(this);
-        btn.setText("打开无障碍设置");
-        btn.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
-        ll.addView(btn);
-
-        setContentView(ll);
+    private void openA11y() {
+        startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
     }
 
     @Override protected void onResume() {
@@ -71,9 +46,11 @@ public class MainActivity extends Activity {
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
             }
         }
-        status.setText(on
-            ? "状态：已开启\n打开汽水音乐，播放页右上角金币入口会自动点开，之后「继续领 → 广告 → 领取成功 → 领取奖励」全自动循环。\n关闭本应用的无障碍服务即可停用。"
-            : "状态：未开启\n1. 点下面按钮，打开系统无障碍设置\n2. 找到「汽水广告助手」→ 开启（小米/红米若提示受限设置，按系统指引先允许）\n3. 回到汽水音乐，停在播放页即可");
+        tvStatus.setText(on ? "已开启" : "未开启");
+        tvDot.setTextColor(getColor(on ? R.color.primary : R.color.textMuted));
+        tvHint.setText(on
+            ? "已就绪。点「一键运行」会自动跳进汽水音乐并循环领取；切到其他 App 时不会点击。"
+            : "点下面按钮去系统里开启无障碍服务，然后回到这里点「一键运行」。");
     }
 
     private boolean isEnabled() {
